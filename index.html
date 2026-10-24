@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+
+  <script>
+    // Preserve compatibility with extensions and tools that hook fetch.
+    (function () {
+      try {
+        var origFetch = window.fetch ? window.fetch.bind(window) : null;
+        var curFetch = origFetch;
+
+        if (typeof Window !== 'undefined' && Window.prototype) {
+          try {
+            var desc = Object.getOwnPropertyDescriptor(Window.prototype, 'fetch');
+
+            if (desc && !desc.set) {
+              Object.defineProperty(Window.prototype, 'fetch', {
+                get: function () { return curFetch; },
+                set: function (fn) { curFetch = fn; },
+                configurable: true,
+                enumerable: true
+              });
+            }
+          } catch (_) {}
+        }
+
+        Object.defineProperty(window, 'fetch', {
+          get: function () { return curFetch; },
+          set: function (fn) { curFetch = fn; },
+          configurable: true,
+          enumerable: true
+        });
+      } catch (_) {}
+    })();
+  </script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>FOX AI — Autonomous Assistant & 3D Fur Simulation</title>
+  <meta
+    name="description"
+    content="FOX AI autonomous personal intelligence system with deep research, resume & job application assistance, and interactive 3D Mochi-Puff fur physics."
+  />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Google+Sans+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="./style.css" />
+
+  <style>
+    /* 5-SECOND PINK MOCHI-PUFF INTRO SCREEN */
+    #fox-intro-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #ffd1df 0%, #ff8fb1 42%, #68183c 92%, #220311 100%);
+      color: #fff;
+      font-family: var(--font-sans);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.8s;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #fox-intro-screen.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-halo {
+      position: absolute;
+      width: min(520px, 85vw);
+      height: min(520px, 85vw);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.5) 0%, rgba(255, 180, 204, 0.25) 50%, transparent 70%);
+      animation: introPulse 3s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    @keyframes introPulse {
+      0%, 100% { transform: scale(0.92); opacity: 0.6; }
+      50% { transform: scale(1.08); opacity: 0.95; }
+    }
+
+    .intro-avatar-badge {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      border: 2px solid rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 52px;
+      box-shadow: 0 16px 40px rgba(104, 24, 60, 0.45);
+      margin-bottom: 20px;
+      animation: floatBadge 2.8s infinite ease-in-out;
+      z-index: 2;
+    }
+
+    @keyframes floatBadge {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .intro-title {
+      font-size: clamp(32px, 6vw, 44px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+      text-shadow: 0 4px 18px rgba(34, 3, 17, 0.5);
+      z-index: 2;
+    }
+
+    .intro-subtitle {
+      font-size: clamp(14px, 2.5vw, 17px);
+      color: rgba(255, 255, 255, 0.92);
+      font-weight: 500;
+      margin-bottom: 28px;
+      text-align: center;
+      max-width: 90%;
+      z-index: 2;
+    }
+
+    .intro-status-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: min(340px, 85vw);
+      z-index: 2;
+    }
+
+    .intro-progress-bar {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .intro-progress-fill {
+      width: 0%;
+      height: 100%;
+      background: #ffffff;
+      border-radius: 999px;
+      transition: width 0.1s linear;
+      box-shadow: 0 0 10px #ffffff;
+    }
+
+    .intro-status-text {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.95);
+      font-weight: 500;
+      min-height: 20px;
+    }
+
+    .intro-skip-btn {
+      margin-top: 24px;
+      padding: 10px 22px;
+      background: rgba(255, 255, 255, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: 999px;
+      color: #fff;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      transition: all 0.2s ease;
+      z-index: 2;
+    }
+
+    .intro-skip-btn:hover {
+      background: rgba(255, 255, 255, 0.4);
+      transform: scale(1.04);
+    }
+
+    /* MAIN AGENT WORKSPACE WRAPPER */
+    #fox-workspace {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      z-index: 20;
+      pointer-events: none; /* children enable pointer events */
+      font-family: var(--font-sans);
+      color: #fff;
+    }
+
+    /* COLLAPSIBLE SIDEBAR */
+    #fox-sidebar {
+      width: 260px;
+      height: 100%;
+      background: rgba(14, 17, 28, 0.92);
+      backdrop-filter: blur(24px) saturate(190%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      border-right: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      pointer-events: auto;
+      transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s ease;
+      z-index: 100;
+      flex-shrink: 0;
+      box-shadow: 4px 0 24px rgba(0, 0, 0, 0.35);
+    }
+
+    #fox-sidebar.collapsed {
+      width: 72px;
+    }
+
+    .sidebar-header {
+      padding: 18px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      gap: 8px;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      color: #fff;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .sidebar-avatar-orb {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ff8fb1 0%, #6366f1 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(255, 143, 177, 0.4);
+    }
+
+    .sidebar-toggle-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .sidebar-toggle-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      color: #94a3b8;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      outline: none;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #f1f5f9;
+    }
+
+    .nav-item.active {
+      background: rgba(99, 102, 241, 0.22);
+      border-color: rgba(129, 140, 248, 0.45);
+      color: #c7d2fe;
+      font-weight: 600;
+    }
+
+    .nav-item-icon {
+      font-size: 17px;
+      width: 22px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .nav-item-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: opacity 0.2s ease;
+    }
+
+    #fox-sidebar.collapsed .nav-item-label,
+    #fox-sidebar.collapsed .sidebar-brand span,
+    #fox-sidebar.collapsed .sidebar-footer {
+      display: none;
+    }
+
+    .sidebar-footer {
+      padding: 14px 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11.5px;
+      color: #64748b;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      color: #86efac;
+      font-weight: 600;
+      font-size: 11px;
+      width: fit-content;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 6px #4ade80;
+    }
+
+    /* MAIN VIEW CONTAINER */
+    #fox-main-container {
+      flex: 1;
+      height: 100%;
+      position: relative;
+      overflow-y: auto;
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      background: rgba(6, 8, 14, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    /* In Mochi-Puff Studio view, background becomes transparent so 3D fur shines */
+    #fox-main-container.studio-mode {
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      pointer-events: none;
+    }
+
+    .workspace-view {
+      display: none;
+      padding: 24px 32px;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      box-sizing: border-box;
+      animation: fadeInView 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .workspace-view.active {
+      display: block;
+    }
+
+    @keyframes fadeInView {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .view-header {
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .view-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .view-subtitle {
+      font-size: 13.5px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    /* CARD STYLING */
+    .fox-card {
+      background: rgba(22, 26, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 20px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      margin-bottom: 20px;
+    }
+
+    .fox-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .fox-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    /* ACTION BUTTONS */
+    .fox-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+      text-decoration: none;
+      outline: none;
+    }
+
+    .fox-btn-primary {
+      background: #6366f1;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    }
+
+    .fox-btn-primary:hover:not(:disabled) {
+      background: #4f46e5;
+      transform: translateY(-1px);
+    }
+
+    .fox-btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.15);
+      color: #e2e8f0;
+    }
+
+    .fox-btn-secondary:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    .fox-btn-pink {
+      background: linear-gradient(135deg, #ff8fb1 0%, #ec4899 100%);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(236, 72, 153, 0.35);
+    }
+
+    .fox-btn-pink:hover:not(:disabled) {
+      opacity: 0.95;
+      transform: translateY(-1px);
+    }
+
+    .fox-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* INPUTS & TEXTAREAS */
+    .fox-input, .fox-textarea, .fox-select {
+      width: 100%;
+      background: rgba(14, 17, 28, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 10px 14px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 13.5px;
+      box-sizing: border-box;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .fox-input:focus, .fox-textarea:focus, .fox-select:focus {
+      border-color: #818cf8;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    /* CHAT WORKSPACE SPECIFICS */
+    .chat-layout {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 120px);
+    }
+
+    .chat-messages-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: rgba(14, 17, 28, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      margin-bottom: 14px;
+    }
+
+    /* DOCKED COMPANION CARD */
+    .companion-dock {
+      background: linear-gradient(135deg, rgba(255, 143, 177, 0.12) 0%, rgba(99, 102, 241, 0.12) 100%);
+      border: 1px solid rgba(255, 143, 177, 0.3);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .companion-dock-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .companion-dock-avatar {
+      font-size: 36px;
+      animation: floatBadge 2.5s infinite ease-in-out;
+    }
+
+    /* BADGES */
+    .fox-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #cbd5e1;
+    }
+
+    .fox-chip-green {
+      background: rgba(34, 197, 94, 0.15);
+      border-color: rgba(74, 222, 128, 0.35);
+      color: #86efac;
+    }
+
+    .fox-chip-red {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: #fca5a5;
+    }
+
+    .fox-chip-purple {
+      background: rgba(168, 85, 247, 0.15);
+      border-color: rgba(192, 132, 252, 0.35);
+      color: #d8b4fe;
+    }
+
+    /* RESUME & JOBS SUBTABS */
+    .subtabs-bar {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+
+    .subtab-btn {
+      padding: 8px 16px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #94a3b8;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .subtab-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+
+    .subtab-btn.active {
+      background: rgba(99, 102, 241, 0.22);
+      border-color: rgba(129, 140, 248, 0.45);
+      color: #c7d2fe;
+    }
+
+    /* RESPONSIVENESS */
+    @media (max-width: 820px) {
+      #fox-sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+      }
+      #fox-sidebar.mobile-open {
+        transform: translateX(0);
+      }
+      .workspace-view {
+        padding: 16px;
+      }
+      .mobile-menu-trigger {
+        display: inline-flex !important;
+      }
+    }
+    .mobile-menu-trigger {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 5-SECOND PINK MOCHI-PUFF INTRO SCREEN -->
+  <aside id="fox-intro-screen" aria-label="FOX AI Opening Experience">
+    <div class="intro-halo" aria-hidden="true"></div>
+    <div class="intro-avatar-badge" aria-hidden="true">🦊</div>
+    <h1 class="intro-title">FOX AI</h1>
+    <p class="intro-subtitle">Autonomous Personal AI Assistant & 3D Mochi-Puff Companion</p>
+
+    <div class="intro-status-box">
+      <div class="intro-progress-bar">
+        <div id="intro-progress-fill" class="intro-progress-fill"></div>
+      </div>
+      <div id="intro-status-text" class="intro-status-text">Calibrating 3D GPU physics & intelligence engine...</div>
+    </div>
+
+    <button id="intro-skip-btn" class="intro-skip-btn" type="button">Enter Workspace &rarr;</button>
+  </aside>
+
+  <!-- 3D SIMULATION CANVAS CONTAINER (PERSISTENT WEBGL2) -->
+  <div id="canvas-container" aria-label="Interactive 3D GPU Fur Simulation"></div>
+
+  <!-- SCENE NAV & UI ROOT (PRESERVED FOR MOCHI-PUFF STUDIO) -->
+  <nav id="scene-nav" class="scene-nav-bar" aria-label="Scene Selection" style="display: none;"></nav>
+  <aside id="ui-root" aria-label="Fur and Lighting Controls" style="display: none;"></aside>
+  <div id="hud-hint" aria-live="polite" style="display: none;"></div>
+
+  <!-- MAIN AGENT WORKSPACE -->
+  <div id="fox-workspace">
+    <!-- COLLAPSIBLE NAVIGATION SIDEBAR -->
+    <aside id="fox-sidebar" aria-label="Application Navigation">
+      <div class="sidebar-header">
+        <a href="#" class="sidebar-brand" id="brand-home-link">
+          <div class="sidebar-avatar-orb">🦊</div>
+          <span>FOX AI</span>
+        </a>
+        <button id="sidebar-toggle-btn" class="sidebar-toggle-btn" type="button" title="Collapse / Expand Navigation">&lsaquo;</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item active" data-view="home">
+          <span class="nav-item-icon">🏠</span>
+          <span class="nav-item-label">Home</span>
+        </button>
+        <button type="button" class="nav-item" data-view="chat">
+          <span class="nav-item-icon">💬</span>
+          <span class="nav-item-label">Ask FOX</span>
+        </button>
+        <button type="button" class="nav-item" data-view="research">
+          <span class="nav-item-icon">🔬</span>
+          <span class="nav-item-label">Research</span>
+        </button>
+        <button type="button" class="nav-item" data-view="resume">
+          <span class="nav-item-icon">💼</span>
+          <span class="nav-item-label">Resume & Jobs</span>
+        </button>
+        <button type="button" class="nav-item" data-view="documents">
+          <span class="nav-item-icon">📁</span>
+          <span class="nav-item-label">Documents</span>
+        </button>
+        <button type="button" class="nav-item" data-view="studio">
+          <span class="nav-item-icon">🎨</span>
+          <span class="nav-item-label">Mochi-Puff Studio</span>
+        </button>
+        <button type="button" class="nav-item" data-view="history">
+          <span class="nav-item-icon">📜</span>
+          <span class="nav-item-label">Task History</span>
+        </button>
+        <button type="button" class="nav-item" data-view="settings">
+          <span class="nav-item-icon">⚙️</span>
+          <span class="nav-item-label">Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          <span id="sidebar-status-label">Zero-Cost Ready</span>
+        </div>
+        <div>Ver. 2.0.0 &bull; Local-First</div>
+      </div>
+    </aside>
+
+    <!-- MAIN VIEW AREA -->
+    <main id="fox-main-container">
+      <!-- Top Mobile Navbar -->
+      <div style="padding: 12px 20px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: space-between;">
+        <button type="button" id="mobile-menu-btn" class="sidebar-toggle-btn mobile-menu-trigger" title="Open Navigation">☰</button>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span id="global-avatar-dot" class="status-dot" style="background: #4ade80;"></span>
+          <span id="global-status-text" style="font-size: 12px; color: #94a3b8;">FOX Online</span>
+        </div>
+        <button type="button" class="fox-btn fox-btn-secondary" id="global-studio-toggle" style="padding: 4px 10px; font-size: 11.5px;">🎨 Studio</button>
+      </div>
+
+      <!-- VIEW 1: HOME -->
+      <section id="view-home" class="workspace-view active">
+        <div class="view-header">
+          <div>
+            <h1 class="view-title">Welcome to FOX AI</h1>
+            <p class="view-subtitle">Autonomous Personal Intelligence, Deep Research & Career Assistant</p>
+          </div>
+        </div>
+
+        <!-- Mochi-Puff Companion Card -->
+        <div class="companion-dock">
+          <div class="companion-dock-left">
+            <div class="companion-dock-avatar" id="companion-avatar-emoji">🦊</div>
+            <div>
+              <div style="font-weight: 700; font-size: 16px;">Mochi-Puff 3D Companion</div>
+              <div style="font-size: 12.5px; color: #cbd5e1;" id="companion-mood-text">Ready to assist, pet, or explore 3D physics!</div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="fox-btn fox-btn-secondary" id="companion-boop-btn">🐾 Boop Creature</button>
+            <button type="button" class="fox-btn fox-btn-pink" id="companion-expand-btn">Expand 3D Studio &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Quick Launch Actions -->
+        <div class="fox-grid-2">
+          <div class="fox-card">
+            <h3 style="font-size: 16px; margin-bottom: 8px; color: #c7d2fe;">💬 Ask FOX Assistant</h3>
+            <p style="font-size: 13px; color: #94a3b8; margin-bottom: 16px;">Ask coding questions, review software architecture, audit code files, or enjoy real-time voice speech interactions.</p>
+            <button type="button" class="fox-btn fox-btn-primary" data-switch-view="chat">Open Ask FOX &rarr;</button>
+          </div>
+
+          <div class="fox-card">
+            <h3 style="font-size: 16px; margin-bottom: 8px; color: #86efac;">💼 Resume & Jobs Hub</h3>
+            <p style="font-size: 13px; color: #94a3b8; margin-bottom: 16px;">Upload your master resume, analyze target job postings, calculate ATS keyword gaps, and generate truthful tailored resumes & cover letters.</p>
+            <button type="button" class="fox-btn fox-btn-primary" style="background: #10b981;" data-switch-view="resume">Open Resume Hub &rarr;</button>
+          </div>
+
+          <div class="fox-card">
+            <h3 style="font-size: 16px; margin-bottom: 8px; color: #fbcfe8;">🔬 Deep Web Research</h3>
+            <p style="font-size: 13px; color: #94a3b8; margin-bottom: 16px;">Conduct multi-source factual investigations with Google Search Grounding and verified web citations.</p>
+            <button type="button" class="fox-btn fox-btn-secondary" data-switch-view="research">Start Research &rarr;</button>
+          </div>
+
+          <div class="fox-card">
+            <h3 style="font-size: 16px; margin-bottom: 8px; color: #fde047;">⚡ Zero-Cost Architecture</h3>
+            <p style="font-size: 13px; color: #94a3b8; margin-bottom: 16px;">Zero mandatory API keys. Built-in local intelligence engine ensures uninterrupted offline operation when quotas expire.</p>
+            <button type="button" class="fox-btn fox-btn-secondary" data-switch-view="settings">View System Health &rarr;</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: ASK FOX (CHAT) -->
+      <section id="view-chat" class="workspace-view">
+        <div class="view-header">
+          <div>
+            <h1 class="view-title">Ask FOX AI</h1>
+            <p class="view-subtitle">Intelligent multi-turn assistant with search grounding and file auditing</p>
+          </div>
+
+          <!-- Model Switcher & Header Controls -->
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <select id="chat-model-select" class="fox-select" style="width: auto; padding: 6px 12px; font-size: 12px;">
+              <option value="gemini-3.8-flash">Gemini 3.8 Flash (Search-Grounded)</option>
+              <option value="gemini-4-argon">Gemini 4 Argon (Deep Reasoning)</option>
+              <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite (Fast)</option>
+              <option value="local">FOX Local Zero-Quota Engine</option>
+            </select>
+            <button type="button" id="chat-tts-toggle-btn" class="fox-btn fox-btn-secondary" style="padding: 6px 10px; font-size: 12px;">🔊 Auto-TTS</button>
+            <button type="button" id="chat-stop-speech-btn" class="fox-btn fox-btn-secondary" style="display: none; background: rgba(239, 68, 68, 0.2); color: #fca5a5; padding: 6px 10px; font-size: 12px;">⏹️ Stop</button>
+            <button type="button" id="chat-export-btn" class="fox-btn fox-btn-secondary" style="padding: 6px 10px; font-size: 12px;">Export</button>
+            <button type="button" id="chat-clear-btn" class="fox-btn fox-btn-secondary" style="padding: 6px 10px; font-size: 12px;">Clear</button>
+          </div>
+        </div>
+
+        <div class="chat-layout">
+          <!-- Chat Messages Area -->
+          <div id="fox-chat-messages" class="chat-messages-scroll" role="log" aria-live="polite">
+            <div class="fox-message assistant">
+              <strong class="fox-sender-tag">FOX <span class="fox-provider-badge local">⚡ Active</span></strong>
+              <div class="fox-message-content">
+                <p>Hello! I'm FOX, your personal AI assistant. I can answer complex code & physics questions, inspect attached documents, generate tailored career materials, or execute 3D simulation controls!</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Prompt Chips -->
+          <div id="fox-quick-prompts" style="display: flex; gap: 8px; margin-bottom: 10px; overflow-x: auto; padding: 4px 0;">
+            <button type="button" class="fox-prompt-chip" data-prompt="Run real-time 3D simulation performance diagnostics">📊 Run 3D Diagnostics</button>
+            <button type="button" class="fox-prompt-chip" data-prompt="Apply Golden Fluff styling preset to Mochi-Puff">✨ Golden Fluff Preset</button>
+            <button type="button" class="fox-prompt-chip" data-prompt="Switch 3D environment to Cloud Sky">☁️ Cloud Sky Scene</button>
+            <button type="button" class="fox-prompt-chip" data-prompt="Explain how Mochi-Puff's GPGPU Verlet ping-pong physics work">🔬 Verlet Physics</button>
+            <button type="button" class="fox-prompt-chip" data-prompt="Audit this attached code file for security vulnerabilities">🛡️ Security Audit</button>
+          </div>
+
+          <!-- Input Bar -->
+          <form id="fox-search">
+            <div id="fox-file-chip" class="fox-file-chip" style="display: none;">
+              <span>📄</span>
+              <span id="fox-file-chip-name">filename.ts</span>
+              <button type="button" id="fox-file-chip-remove" title="Remove attachment">✕</button>
+            </div>
+
+            <div class="fox-search-row">
+              <input type="file" id="fox-file-input" style="display: none;" accept=".txt,.md,.js,.ts,.tsx,.jsx,.html,.css,.json,.py,.rs,.c,.cpp,.h,.sh,.yml,.yaml,.log,.glsl,.pdf,.docx" />
+              <button type="button" id="fox-attach-button" class="fox-input-icon-btn" title="Attach file or code (📎)">📎</button>
+              <button type="button" id="fox-mic-button" class="fox-input-icon-btn" title="Voice Speech-to-Text (🎙️)">🎙️</button>
+
+              <input id="fox-search-input" type="text" placeholder="Ask FOX anything (code, physics, research)..." autocomplete="off" required />
+
+              <button type="submit" id="fox-search-button" aria-label="Send message">➤</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- VIEW 3: RESEARCH -->
+      <section id="view-research" class="workspace-view">
+        <div class="view-header">
+          <div>
+            <h1 class="view-title">Deep Research & Grounding</h1>
+            <p class="view-subtitle">Source-backed investigations with Google Search Grounding</p>
+          </div>
+        </div>
+
+        <div class="fox-card">
+          <form id="research-form" style="display: flex; flex-direction: column; gap: 12px;">
+            <div style="display: flex; gap: 10px; align-items: center;">
+              <input type="text" id="research-query-input" class="fox-input" placeholder="Enter technical topic, library comparison, or scientific question..." required />
+              <button type="submit" class="fox-btn fox-btn-primary" id="research-submit-btn" style="flex-shrink: 0;">🔬 Research</button>
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+              <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #cbd5e1; cursor: pointer;">
+                <input type="checkbox" id="research-deep-toggle" />
+                <span>Deep Research Mode (Exhaustive multi-source investigation)</span>
+              </label>
+              <span style="font-size: 12px; color: #94a3b8;">Google Search Grounding &bull; Zero-Quota Fallback</span>
+            </div>
+          </form>
+        </div>
+
+        <!-- Research Status / Progress Tracker -->
+        <div id="research-progress" class="fox-card" style="display: none;">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+            <span class="status-dot thinking"></span>
+            <span id="research-status-label" style="font-weight: 600;">Executing research steps...</span>
+          </div>
+          <div class="intro-progress-bar">
+            <div id="research-progress-bar-fill" class="intro-progress-fill" style="width: 45%;"></div>
+          </div>
+        </div>
+
+        <!-- Research Results Output -->
+        <div id="research-results-card" class="fox-card" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
+            <div>
+              <h2 id="research-topic-title" style="font-size: 18px; color: #fff; margin-bottom: 4px;">Topic Findings</h2>
+              <div id="research-meta-tags" style="display: flex; gap: 6px;"></div>
+            </div>
+            <button type="button" id="research-export-btn" class="fox-btn fox-btn-secondary" style="padding: 6px 12px; font-size: 12px;">Export Report</button>
+          </div>
+
+          <div style="margin-bottom: 20px;">
+            <h4 style="font-size: 13px; text-transform: uppercase; color: #818cf8; letter-spacing: 0.05em; margin-bottom: 6px;">Executive Summary</h4>
+            <div id="research-summary-body" style="font-size: 14px; line-height: 1.6; color: #e2e8f0;"></div>
+          </div>
+
+          <div style="margin-bottom: 20px;">
+            <h4 style="font-size: 13px; text-transform: uppercase; color: #818cf8; letter-spacing: 0.05em; margin-bottom: 6px;">Key Findings</h4>
+            <ul id="research-findings-list" style="margin-left: 20px; font-size: 13.5px; line-height: 1.6; color: #cbd5e1;"></ul>
+          </div>
+
+          <div>
+            <h4 style="font-size: 13px; text-transform: uppercase; color: #818cf8; letter-spacing: 0.05em; margin-bottom: 8px;">Verified Sources</h4>
+            <div id="research-sources-container" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: RESUME & JOBS -->
+      <section id="view-resume" class="workspace-view">
+        <div class="view-header">
+          <div>
+            <h1 class="view-title">Resume & Jobs Hub</h1>
+            <p class="view-subtitle">Master resume management, job extraction, ATS gap analysis & tailored materials</p>
+          </div>
+        </div>
+
+        <!-- Subtabs -->
+        <div class="subtabs-bar">
+          <button type="button" class="subtab-btn active" data-subtab="master">1. Master Resume</button>
+          <button type="button" class="subtab-btn" data-subtab="job">2. Target Job Analysis</button>
+          <button type="button" class="subtab-btn" data-subtab="tailor">3. Tailored Resume & Cover Letter</button>
+          <button type="button" class="subtab-btn" data-subtab="tracker">4. Application Tracker</button>
+        </div>
+
+        <!-- SUBTAB 1: MASTER RESUME -->
+        <div id="subtab-content-master" class="subtab-pane">
+          <div class="fox-card">
+            <h3 style="font-size: 16px; margin-bottom: 10px;">Upload Master Resume</h3>
+            <p style="font-size: 13px; color: #94a3b8; margin-bottom: 14px;">Upload your resume text, PDF text, or markdown. FOX AI extracts your contact details, summary, skills, experience, and education without modifying or fabricating your truthful background.</p>
+
+            <textarea id="resume-raw-input" class="fox-textarea" rows="8" placeholder="Paste your resume text here or drag & drop a resume file..."></textarea>
+
+            <div style="display: flex; gap: 10px; margin-top: 12px; align-items: center; flex-wrap: wrap;">
+              <input type="file" id="resume-file-input" style="display: none;" accept=".txt,.md,.json" />
+              <button type="button" id="resume-upload-file-btn" class="fox-btn fox-btn-secondary">📁 Upload Text File</button>
+              <button type="button" id="resume-parse-btn" class="fox-btn fox-btn-primary">Parse Resume &rarr;</button>
+              <span id="resume-parse-status" style="font-size: 12.5px; color: #94a3b8;"></span>
+            </div>
+          </div>
+
+          <!-- Structured Profile Preview -->
+          <div id="resume-profile-preview" class="fox-card" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+              <h3 style="font-size: 16px; color: #c7d2fe;">Structured Resume Profile</h3>
+              <button type="button" id="resume-save-profile-btn" class="fox-btn fox-btn-secondary" style="padding: 5px 12px; font-size: 12px;">Save Profile</button>
+            </div>
+
+            <div class="fox-grid-2">
+              <div>
+                <label style="font-size: 12px; color: #94a3b8;">Full Name</label>
+                <input type="text" id="prof-name" class="fox-input" style="margin-bottom: 10px;" />
+              </div>
+              <div>
+                <label style="font-size: 12px; color: #94a3b8;">Email Address</label>
+                <input type="email" id="prof-email" class="fox-input" style="margin-bottom: 10px;" />
+              </div>
+              <div>
+                <label style="font-size: 12px; color: #94a3b8;">Phone Number</label>
+                <input type="text" id="prof-phone" class="fox-input" style="margin-bottom: 10px;" />
+              </div>
+              <div>
+                <label style="font-size: 12px; color: #94a3b8;">Location</label>
+                <input type="text" id="prof-location" class="fox-input" style="margin-bottom: 10px;" />
+              </div>
+            </div>
+
+            <div style="margin-top: 12px;">
+              <label style="font-size: 12px; color: #94a3b8;">Professional Summary</label>
+              <textarea id="prof-summary" class="fox-textarea" rows="3"></textarea>
+            </div>
+
+            <div style="margin-top: 12px;">
+              <label style="font-size: 12px; color: #94a3b8;">Skills (comma-separated)</label>
+              <input type="text" id="prof-skills" class="fox-input" />
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBTAB 2: TARGET JOB ANALYSIS -->
+        <div id="subtab-content-job" class="subtab-pane" style="display: none;">
+          <div class="fox-card">
+            <h3 style="font-size: 16px; margin-bottom: 10px;">Target Job Posting</h3>
+            <p style="font-size: 13px; color: #94a3b8; margin-bottom: 14px;">Paste the job posting URL or job description text. FOX safely extracts the company name, role, responsibilities, required qualifications, and ATS screening keywords.</p>
+
+            <div style="margin-bottom: 12px;">
+              <label style="font-size: 12px; color: #94a3b8;">Job Posting URL (Optional)</label>
+              <input type="url" id="job-url-input" class="fox-input" placeholder="https://careers.example.com/job/software-engineer" />
+            </div>
+
+            <div style="margin-bottom: 14px;">
+              <label style="font-size: 12px; color: #94a3b8;">Job Description Text / Responsibilities</label>
+              <textarea id="job-text-input" class="fox-textarea" rows="6" placeholder="Paste full job description or requirements here..."></textarea>
+            </div>
+
+            <button type="button" id="job-analyze-btn" class="fox-btn fox-btn-primary">Analyze Job Posting &rarr;</button>
+            <span id="job-analyze-status" style="font-size: 12.5px; color: #94a3b8; margin-left: 12px;"></span>
+          </div>
+
+          <!-- Job Extracted Card -->
+          <div id="job-extracted-card" class="fox-card" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px;">
+              <div>
+                <h3 id="job-extracted-role" style="font-size: 18px; color: #fff;">Job Title</h3>
+                <div id="job-extracted-company" style="font-size: 14px; color: #818cf8; font-weight: 600;">Company Name</div>
+              </div>
+              <button type="button" id="proceed-to-tailor-btn" class="fox-btn fox-btn-primary">Tailor Resume for this Job &rarr;</button>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+              <h4 style="font-size: 12.5px; text-transform: uppercase; color: #94a3b8; margin-bottom: 6px;">Required Skills</h4>
+              <div id="job-required-skills-chips" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+            </div>
+
+            <div>
+              <h4 style="font-size: 12.5px; text-transform: uppercase; color: #94a3b8; margin-bottom: 6px;">Core Responsibilities</h4>
+              <ul id="job-responsibilities-list" style="margin-left: 20px; font-size: 13.5px; color: #cbd5e1;"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBTAB 3: TAILORED RESUME & COVER LETTER -->
+        <div id="subtab-content-tailor" class="subtab-pane" style="display: none;">
+          <div class="fox-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <h3 style="font-size: 17px; color: #fff;">Tailored Career Materials</h3>
+              <div style="display: flex; gap: 8px;">
+                <button type="button" id="tailor-run-btn" class="fox-btn fox-btn-primary">Generate Tailored Package</button>
+                <button type="button" id="tailor-download-md-btn" class="fox-btn fox-btn-secondary" disabled>Download Markdown</button>
+                <button type="button" id="tailor-download-html-btn" class="fox-btn fox-btn-secondary" disabled>Download HTML</button>
+              </div>
+            </div>
+
+            <!-- ATS Match Score Banner -->
+            <div id="ats-score-banner" style="display: none; background: rgba(99, 102, 241, 0.18); border: 1px solid rgba(129, 140, 248, 0.4); border-radius: 14px; padding: 14px; margin-bottom: 16px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                <span style="font-weight: 700; font-size: 15px;">ATS Compatibility Score</span>
+                <span id="ats-score-badge" class="fox-chip fox-chip-green" style="font-size: 14px; font-weight: 700;">85%</span>
+              </div>
+              <p id="ats-score-explanation" style="font-size: 12.5px; color: #cbd5e1; margin: 0;"></p>
+            </div>
+
+            <div id="tailored-output-sections" style="display: none;">
+              <!-- Keywords Comparison -->
+              <div style="margin-bottom: 18px;">
+                <h4 style="font-size: 13px; color: #86efac; text-transform: uppercase; margin-bottom: 6px;">Matched Keywords</h4>
+                <div id="matched-keywords-chips" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;"></div>
+
+                <h4 style="font-size: 13px; color: #fca5a5; text-transform: uppercase; margin-bottom: 6px;">Missing / Growth Keywords</h4>
+                <div id="missing-keywords-chips" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+              </div>
+
+              <!-- Tailored Resume Preview -->
+              <div style="margin-bottom: 20px;">
+                <h4 style="font-size: 14px; margin-bottom: 8px;">Tailored Resume Preview</h4>
+                <div id="tailored-resume-preview" style="background: rgba(10, 12, 20, 0.9); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 20px; font-family: monospace; font-size: 12.5px; line-height: 1.5; color: #e2e8f0; max-height: 350px; overflow-y: auto; white-space: pre-wrap;"></div>
+              </div>
+
+              <!-- Tailored Cover Letter -->
+              <div style="margin-bottom: 20px;">
+                <h4 style="font-size: 14px; margin-bottom: 8px;">Tailored Cover Letter</h4>
+                <div id="tailored-cover-letter-preview" style="background: rgba(10, 12, 20, 0.9); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 20px; font-size: 13.5px; line-height: 1.6; color: #e2e8f0; max-height: 250px; overflow-y: auto; white-space: pre-wrap;"></div>
+              </div>
+
+              <!-- Interview Prep Questions -->
+              <div>
+                <h4 style="font-size: 14px; margin-bottom: 8px;">Targeted Interview Preparation</h4>
+                <ul id="interview-questions-list" style="margin-left: 20px; font-size: 13.5px; line-height: 1.6; color: #cbd5e1;"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBTAB 4: APPLICATION TRACKER -->
+        <div id="subtab-content-tracker" class="subtab-pane" style="display: none;">
+          <div class="fox-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+              <h3 style="font-size: 16px;">Job Applications Tracker</h3>
+              <button type="button" id="tracker-add-current-btn" class="fox-btn fox-btn-primary">+ Add Target Job to Tracker</button>
+            </div>
+
+            <div id="tracker-empty-state" style="padding: 28px; text-align: center; color: #94a3b8; font-size: 13.5px;">
+              No applications tracked yet. Analyze a job posting and click "+ Add Target Job to Tracker".
+            </div>
+
+            <div id="tracker-table-wrap" style="overflow-x: auto; display: none;">
+              <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                <thead>
+                  <tr style="border-bottom: 1px solid rgba(255,255,255,0.14); color: #94a3b8; text-align: left;">
+                    <th style="padding: 10px;">Company</th>
+                    <th style="padding: 10px;">Role</th>
+                    <th style="padding: 10px;">Status</th>
+                    <th style="padding: 10px;">Date Added</th>
+                    <th style="padding: 10px;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tracker-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: DOCUMENTS -->
+      <section id="view-documents" class="workspace-view">
+        <div class="view-header">
+          <div>
+            <h1 class="view-title">Document & Code Auditor</h1>
+            <p class="view-subtitle">Inspect local files, audit security risks (SSRF, XSS), and review code architecture</p>
+          </div>
+        </div>
+
+        <div class="fox-card">
+          <div style="display: flex; gap: 10px; margin-bottom: 14px;">
+            <input type="file" id="doc-auditor-file-input" style="display: none;" />
+            <button type="button" id="doc-auditor-upload-btn" class="fox-btn fox-btn-primary">📁 Select File to Audit</button>
+            <span id="doc-auditor-filename" style="font-size: 13px; color: #cbd5e1; align-self: center;">No file selected</span>
+          </div>
+
+          <textarea id="doc-auditor-content" class="fox-textarea" rows="10" placeholder="Or paste code, configuration, or text here to run instant cybersecurity and architecture inspection..."></textarea>
+
+          <div style="display: flex; gap: 10px; margin-top: 12px;">
+            <button type="button" id="doc-run-audit-btn" class="fox-btn fox-btn-primary">🛡️ Run Security & Architecture Audit</button>
+          </div>
+        </div>
+
+        <div id="doc-audit-results" class="fox-card" style="display: none;">
+          <h3 style="font-size: 16px; margin-bottom: 12px; color: #818cf8;">Audit Inspection Report</h3>
+          <div id="doc-audit-report-body" style="font-size: 13.5px; line-height: 1.6; color: #e2e8f0; white-space: pre-wrap;"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: MOCHI-PUFF STUDIO (3D SIMULATION) -->
+      <section id="view-studio" class="workspace-view">
+        <div class="view-header">
+          <div>
+            <h1 class="view-title">Mochi-Puff 3D Studio</h1>
+            <p class="view-subtitle">WebGL2/GPGPU Verlet physics, instanced fur rendering & Marschner hair BSDF</p>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" id="studio-boop-action" class="fox-btn fox-btn-pink">🐾 Boop Mochi</button>
+            <button type="button" id="studio-diagnostics-btn" class="fox-btn fox-btn-secondary">📊 Diagnostics</button>
+          </div>
+        </div>
+
+        <!-- Studio Control Bar Floating on Canvas -->
+        <div class="fox-card" style="background: rgba(14, 17, 28, 0.7); backdrop-filter: blur(18px);">
+          <div style="margin-bottom: 14px;">
+            <label style="font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">Styling Presets</label>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px;">
+              <button type="button" class="fox-btn fox-btn-secondary studio-preset-btn" data-preset="sakura">🌸 Sakura Mochi</button>
+              <button type="button" class="fox-btn fox-btn-secondary studio-preset-btn" data-preset="golden">✨ Golden Fluff</button>
+              <button type="button" class="fox-btn fox-btn-secondary studio-preset-btn" data-preset="velvet">🌌 Midnight Velvet</button>
+              <button type="button" class="fox-btn fox-btn-secondary studio-preset-btn" data-preset="matcha">🍵 Matcha Puff</button>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 14px;">
+            <label style="font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">3D Environments</label>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px;">
+              <button type="button" class="fox-btn fox-btn-secondary studio-env-btn" data-env="studio">Studio Cyclorama</button>
+              <button type="button" class="fox-btn fox-btn-secondary studio-env-btn" data-env="cloud">☁️ Cloud Sky</button>
+              <button type="button" class="fox-btn fox-btn-secondary studio-env-btn" data-env="desk">Cozy Desk</button>
+              <button type="button" class="fox-btn fox-btn-secondary studio-env-btn" data-env="camera">Live AR View</button>
+            </div>
+          </div>
+
+          <div style="font-size: 12.5px; color: #cbd5e1;">
+            💡 <em>Tip: You can pet and comb Mochi-Puff by dragging directly across the fur, or ask FOX in chat to change settings!</em>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: TASK HISTORY -->
+      <section id="view-history" class="workspace-view">
+        <div class="view-header">
+          <div>
+            <h1 class="view-title">Task Execution History</h1>
+            <p class="view-subtitle">Audit log of agent tasks, research runs, and resume operations</p>
+          </div>
+          <button type="button" id="history-clear-btn" class="fox-btn fox-btn-secondary">Clear History</button>
+        </div>
+
+        <div class="fox-card">
+          <div id="history-empty-state" style="padding: 24px; text-align: center; color: #94a3b8; font-size: 13.5px;">
+            No task records yet. Interacting with FOX or running research logs tasks automatically.
+          </div>
+          <div id="history-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 8: SETTINGS -->
+      <section id="view-settings" class="workspace-view">
+        <div class="view-header">
+          <div>
+            <h1 class="view-title">Settings & System Health</h1>
+            <p class="view-subtitle">AI providers, zero-quota controls, speech synthesis & privacy</p>
+          </div>
+        </div>
+
+        <div class="fox-card">
+          <h3 style="font-size: 16px; margin-bottom: 12px; color: #c7d2fe;">AI Provider Status</h3>
+          <div id="settings-providers-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        </div>
+
+        <div class="fox-card">
+          <h3 style="font-size: 16px; margin-bottom: 12px;">Speech & Voice Options</h3>
+          <div class="fox-grid-2">
+            <div>
+              <label style="font-size: 12px; color: #94a3b8;">Speech Rate</label>
+              <input type="range" id="settings-tts-rate" min="0.7" max="1.4" step="0.05" value="1.0" class="fox-input" />
+            </div>
+            <div>
+              <label style="font-size: 12px; color: #94a3b8;">Pitch</label>
+              <input type="range" id="settings-tts-pitch" min="0.8" max="1.2" step="0.05" value="1.0" class="fox-input" />
+            </div>
+          </div>
+          <div style="margin-top: 12px;">
+            <button type="button" id="settings-test-voice-btn" class="fox-btn fox-btn-secondary">Test Voice Playback 🔊</button>
+          </div>
+        </div>
+
+        <div class="fox-card">
+          <h3 style="font-size: 16px; margin-bottom: 12px;">Experience & Privacy</h3>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="button" id="settings-replay-intro-btn" class="fox-btn fox-btn-pink">Replay 5-Second Pink Intro</button>
+            <button type="button" id="settings-clear-all-data-btn" class="fox-btn fox-btn-secondary" style="color: #fca5a5;">Reset Local Storage</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Keep 3D simulation entry point -->
+  <script type="module" src="./src/main.js"></script>
+
+  <!-- Complete FOX AI Frontend Controller -->
+  <script type="module" src="./src/appController.js"></script>
+</body>
+</html>
